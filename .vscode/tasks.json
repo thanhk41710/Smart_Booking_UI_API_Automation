@@ -1,0 +1,24 @@
+﻿{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Pytest: Run All Tests",
+      "type": "shell",
+      "command": ".\\.venv\\Scripts\\pytest.exe -v",
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Pytest: Run UI SauceDemo",
+      "type": "shell",
+      "command": ".\\.venv\\Scripts\\pytest.exe tests/test_ui_saucedemo.py -v"
+    },
+    {
+      "label": "App: Run Dashboard",
+      "type": "shell",
+      "command": ".\\run_dashboard.bat"
+    }
+  ]
+}
