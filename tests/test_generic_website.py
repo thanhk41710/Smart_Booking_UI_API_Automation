@@ -5,6 +5,14 @@ from playwright.sync_api import sync_playwright
 
 TARGET_URL = os.getenv("TARGET_URL", "https://example.com")
 MAX_LINKS_TO_CHECK = int(os.getenv("MAX_LINKS_TO_CHECK", "15"))
+IS_CI = os.getenv("CI") == "true" or os.getenv("GITHUB_ACTIONS") == "true"
+
+
+def _launch_browser(p):
+    kwargs = {"headless": IS_CI}
+    if not IS_CI:
+        kwargs["channel"] = "msedge"
+    return p.chromium.launch(**kwargs)
 
 
 def test_generic_page_loads_and_no_console_errors():
@@ -12,7 +20,7 @@ def test_generic_page_loads_and_no_console_errors():
     page_errors = []
 
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel="msedge", headless=False)
+        browser = _launch_browser(p)
         context = browser.new_context(viewport={"width": 1366, "height": 768})
         page = context.new_page()
 
@@ -41,7 +49,7 @@ def test_generic_page_loads_and_no_console_errors():
 
 def test_generic_broken_links_sample():
     with sync_playwright() as p:
-        browser = p.chromium.launch(channel="msedge", headless=False)
+        browser = _launch_browser(p)
         page = browser.new_page()
         page.goto(TARGET_URL, wait_until="domcontentloaded", timeout=20000)
 

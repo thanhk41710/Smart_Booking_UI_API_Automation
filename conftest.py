@@ -1,4 +1,5 @@
 ﻿from datetime import date, timedelta
+import os
 from pathlib import Path
 import pytest
 import requests
@@ -6,6 +7,7 @@ from playwright.sync_api import sync_playwright
 
 API_BASE_URL = "https://restful-booker.herokuapp.com"
 UI_BASE_URL = "https://www.saucedemo.com"
+IS_CI = os.getenv("CI") == "true" or os.getenv("GITHUB_ACTIONS") == "true"
 
 
 @pytest.fixture(scope="session")
@@ -63,11 +65,13 @@ def booking_payload():
 @pytest.fixture(scope="session")
 def edge_browser():
     with sync_playwright() as playwright:
-        browser = playwright.chromium.launch(
-            channel="msedge",
-            headless=False,
-            args=["--start-maximized"],
-        )
+        launch_kwargs = {
+            "headless": IS_CI,
+            "args": [] if IS_CI else ["--start-maximized"],
+        }
+        if not IS_CI:
+            launch_kwargs["channel"] = "msedge"
+        browser = playwright.chromium.launch(**launch_kwargs)
         yield browser
         browser.close()
 
